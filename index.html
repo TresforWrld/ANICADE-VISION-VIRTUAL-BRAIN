@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>JARVIS CORE - Neural Interface</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Geist:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary": "#00363a",
+                    "secondary-container": "#1523d6",
+                    "on-surface-variant": "#b9cacb",
+                    "primary-fixed-dim": "#00dbe9",
+                    "on-tertiary-fixed-variant": "#484267",
+                    "tertiary-fixed": "#e6deff",
+                    "secondary-fixed-dim": "#bec2ff",
+                    "surface-container-low": "#1c1b1b",
+                    "on-secondary-fixed": "#000569",
+                    "surface-container-lowest": "#0e0e0e",
+                    "on-primary-fixed-variant": "#004f54",
+                    "error-container": "#93000a",
+                    "error": "#ffb4ab",
+                    "surface-variant": "#353534",
+                    "on-tertiary-container": "#615a81",
+                    "secondary": "#bec2ff",
+                    "primary-fixed": "#7df4ff",
+                    "surface-bright": "#3a3939",
+                    "on-surface": "#e5e2e1",
+                    "secondary-fixed": "#e0e0ff",
+                    "surface": "#131313",
+                    "on-tertiary": "#322b4f",
+                    "outline-variant": "#3b494b",
+                    "tertiary-fixed-dim": "#cac1ed",
+                    "on-secondary-fixed-variant": "#1523d6",
+                    "tertiary": "#faf4ff",
+                    "primary": "#dbfcff",
+                    "surface-container-high": "#2a2a2a",
+                    "on-primary-fixed": "#002022",
+                    "inverse-primary": "#006970",
+                    "primary-container": "#00f0ff",
+                    "surface-container-highest": "#353534",
+                    "surface-tint": "#00dbe9",
+                    "on-background": "#e5e2e1",
+                    "outline": "#849495",
+                    "surface-container": "#201f1f",
+                    "on-primary-container": "#006970",
+                    "on-error-container": "#ffdad6",
+                    "on-tertiary-fixed": "#1d1639",
+                    "surface-dim": "#131313",
+                    "on-error": "#690005",
+                    "on-secondary-container": "#a8afff",
+                    "inverse-on-surface": "#313030",
+                    "on-secondary": "#000ca5",
+                    "background": "#131313",
+                    "inverse-surface": "#e5e2e1",
+                    "tertiary-container": "#ddd4ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "section-padding": "2rem",
+                    "gutter": "1.5rem",
+                    "node-gap": "1rem",
+                    "inner-padding": "1.5rem",
+                    "margin-safe": "2rem"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Sora"],
+                    "label-caps": ["JetBrains Mono"],
+                    "headline-xl": ["Sora"],
+                    "body-md": ["Geist"],
+                    "body-sm": ["Geist"],
+                    "label-mono": ["JetBrains Mono"],
+                    "headline-lg-mobile": ["Sora"]
+            },
+            "fontSize": {
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-caps": ["10px", {"lineHeight": "12px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                    "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { background-color: #000000; overflow: hidden; font-family: 'Sora', sans-serif; }
+        
+        /* Neural Orb Styles */
+        .neural-orb {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+            z-index: 30;
+        }
+        .neural-orb::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        
+        .orb-active { width: 100px; height: 100px; }
+        .orb-expansion { width: 40px; height: 40px; opacity: 0.3; border: 1px dashed rgba(0, 219, 233, 0.4); }
+
+        .neon-glow-primary { box-shadow: 0 0 30px rgba(0, 219, 233, 0.4), inset 0 0 15px rgba(0, 219, 233, 0.3); background: rgba(0, 219, 233, 0.1); border: 1px solid rgba(0, 219, 233, 0.5); }
+        .neon-glow-secondary { box-shadow: 0 0 30px rgba(21, 35, 214, 0.4), inset 0 0 15px rgba(21, 35, 214, 0.3); background: rgba(21, 35, 214, 0.1); border: 1px solid rgba(21, 35, 214, 0.5); }
+        .neon-glow-error { box-shadow: 0 0 30px rgba(255, 180, 171, 0.4), inset 0 0 15px rgba(255, 180, 171, 0.3); background: rgba(255, 180, 171, 0.1); border: 1px solid rgba(255, 180, 171, 0.5); }
+
+        .orb-label {
+            position: absolute;
+            top: 110%;
+            white-space: nowrap;
+            text-align: center;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+        .neural-orb:hover { transform: scale(1.2); }
+        .neural-orb:hover .orb-label { opacity: 1; }
+
+        .scan-line { height: 2px; width: 100%; background: linear-gradient(to right, transparent, #00dbe9, transparent); position: absolute; top: 0; animation: scan 4s linear infinite; }
+        @keyframes scan { 0% { top: -10%; } 100% { top: 110%; } }
+        
+        .hologram-flicker { animation: flicker 0.1s infinite alternate; }
+        @keyframes flicker { 0% { opacity: 0.95; } 100% { opacity: 1; } }
+
+        .hud-flicker { animation: hud-flicker 3s infinite; }
+        @keyframes hud-flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: 0.8; }
+        }
+
+        .typing-text::after { content: '|'; animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        #neural-canvas { position: fixed; inset: 0; z-index: 0; }
+        #particle-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+    </style>
+</head>
+<body class="text-on-background font-body-md bg-black">
+<!-- 3D Background Canvas -->
+<canvas id="neural-canvas"></canvas>
+<canvas id="particle-overlay"></canvas>
+<!-- HUD Background Overlay -->
+<div class="fixed inset-0 pointer-events-none z-10">
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(18,11,46,0.3)_0%,_transparent_85%)]"></div>
+<div class="scan-line opacity-10"></div>
+</div>
+<!-- Top Navigation App Bar -->
+<header class="fixed top-0 w-full backdrop-blur-xl bg-surface/10 shadow-[0_0_15px_rgba(0,219,233,0.1)] z-50 flex justify-between items-center px-gutter py-inner-padding border-b border-outline-variant/10">
+<div class="font-headline-lg text-primary-fixed-dim tracking-tighter uppercase font-bold">JARVIS CORE</div>
+<div class="hidden md:flex gap-node-gap">
+<button class="material-symbols-outlined text-primary-fixed-dim hover:text-primary-container transition-all duration-300">hub</button>
+<button class="material-symbols-outlined text-primary-fixed-dim hover:text-primary-container transition-all duration-300">analytics</button>
+<button class="material-symbols-outlined text-primary-fixed-dim hover:text-primary-container transition-all duration-300">settings</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-label-mono font-label-mono text-primary-fixed-dim">SYS_ADMIN</span>
+<div class="w-8 h-8 rounded-full border border-primary-fixed-dim/30 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="System Admin" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCQ1WsHc3nHrh_0jBfbztN5UaaouXP3NhLVmKpUJ8rg2NAw4p-XVSyu5cUXRSJ0RPajHONYPdp2oEBuk4_LehVm6YMpIl-XPVzX6taHYQBzx5YCf1TDIzKtNU8pLLNRrCiws89IOdG9faL718zczFwnJpPbGGOjH7Nv9d6IrsqWAvWbtJsxp_p19m08xtP73o_0QX2ahlnePNOpwvHapwrVSjc9gxMyNd-JlE5tGBIkkq-yloZ76jD4RTW-SHjfll3_dUlytcgVaI"/>
+</div>
+</div>
+</header>
+<!-- Sidebar Navigation -->
+<aside class="fixed left-0 top-0 h-full w-64 bg-surface/5 backdrop-blur-2xl border-r border-outline-variant/10 shadow-[5px_0_20px_rgba(0,0,0,0.5)] z-40 hidden md:flex flex-col py-section-padding pt-32">
+<div class="px-gutter mb-8">
+<h2 class="text-primary-fixed-dim font-headline-lg text-headline-lg">Neural Interface</h2>
+<p class="text-on-surface-variant/70 text-label-mono font-label-mono">Subagent Status: Optimal</p>
+</div>
+<nav class="flex-grow">
+<div class="space-y-1">
+<a class="flex items-center gap-3 px-gutter py-3 bg-secondary-container/20 text-primary-fixed border-l-4 border-primary-fixed transition-all duration-200" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span class="font-label-mono text-label-mono">Cognition</span>
+</a>
+<a class="flex items-center gap-3 px-gutter py-3 text-on-surface-variant/70 hover:bg-primary-fixed-dim/10 hover:text-primary-fixed transition-all duration-200" href="#">
+<span class="material-symbols-outlined">database</span>
+<span class="font-label-mono text-label-mono">Memory</span>
+</a>
+<a class="flex items-center gap-3 px-gutter py-3 text-on-surface-variant/70 hover:bg-primary-fixed-dim/10 hover:text-primary-fixed transition-all duration-200" href="#">
+<span class="material-symbols-outlined">lan</span>
+<span class="font-label-mono text-label-mono">Logistics</span>
+</a>
+<a class="flex items-center gap-3 px-gutter py-3 text-on-surface-variant/70 hover:bg-primary-fixed-dim/10 hover:text-primary-fixed transition-all duration-200" href="#">
+<span class="material-symbols-outlined">security</span>
+<span class="font-label-mono text-label-mono">Security</span>
+</a>
+<a class="flex items-center gap-3 px-gutter py-3 text-on-surface-variant/70 hover:bg-primary-fixed-dim/10 hover:text-primary-fixed transition-all duration-200" href="#">
+<span class="material-symbols-outlined">vital_signs</span>
+<span class="font-label-mono text-label-mono">Diagnostics</span>
+</a>
+</div>
+</nav>
+<div class="px-gutter mt-auto">
+<button class="w-full py-3 bg-primary-container text-on-primary font-label-caps text-label-caps rounded-xl shadow-[0_0_15px_rgba(0,240,255,0.4)] hover:scale-105 active:scale-95 transition-all">
+            Deploy Subagent
+        </button>
+<div class="mt-4 border-t border-outline-variant/20 pt-4">
+<a class="flex items-center gap-3 text-on-surface-variant/70 hover:text-error transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-mono text-label-mono">Logout</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Cloud Navigator -->
+<main class="md:ml-64 h-screen relative overflow-hidden flex items-center justify-center">
+<!-- Central Brain Core -->
+<div class="relative z-20 flex flex-col items-center" id="central-core">
+<div class="w-72 h-72 rounded-full bg-primary-fixed-dim/5 border border-primary-fixed-dim/40 backdrop-blur-3xl neon-glow-primary flex items-center justify-center relative">
+<div class="absolute inset-4 rounded-full bg-[radial-gradient(circle_at_center,_rgba(0,219,233,0.3)_0%,_transparent_70%)] animate-pulse"></div>
+<div class="text-center z-10">
+<span class="material-symbols-outlined text-7xl text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">neurology</span>
+<h1 class="font-headline-xl text-headline-xl text-primary-fixed tracking-[0.2em] mt-4 hologram-flicker">JARVIS</h1>
+</div>
+</div>
+</div>
+<!-- Active Neural Orbs -->
+<!-- Cognition -->
+<div class="neural-orb orb-active neon-glow-primary gaze-node" data-speed="0.02" style="top: 20%; left: 30%;">
+<span class="material-symbols-outlined text-primary-fixed-dim text-3xl">psychology</span>
+<div class="orb-label">
+<div class="font-label-caps text-[10px] text-primary-fixed-dim uppercase">Cognition</div>
+<div class="text-[8px] text-on-surface-variant">Load: 42%</div>
+</div>
+</div>
+<!-- Memory -->
+<div class="neural-orb orb-active neon-glow-secondary gaze-node" data-speed="0.015" style="top: 25%; right: 25%;">
+<span class="material-symbols-outlined text-secondary text-3xl">database</span>
+<div class="orb-label">
+<div class="font-label-caps text-[10px] text-secondary uppercase">Memory</div>
+<div class="text-[8px] text-on-surface-variant">1.2 GB/s</div>
+</div>
+</div>
+<!-- Logistics -->
+<div class="neural-orb orb-active neon-glow-primary gaze-node" data-speed="0.018" style="bottom: 25%; left: 25%;">
+<span class="material-symbols-outlined text-primary-fixed-dim text-3xl">lan</span>
+<div class="orb-label">
+<div class="font-label-caps text-[10px] text-primary-fixed-dim uppercase">Logistics</div>
+<div class="text-[8px] text-on-surface-variant">1.2k Nodes</div>
+</div>
+</div>
+<!-- Security -->
+<div class="neural-orb orb-active neon-glow-error gaze-node" data-speed="0.022" style="bottom: 20%; right: 30%;">
+<span class="material-symbols-outlined text-error text-3xl">security</span>
+<div class="orb-label">
+<div class="font-label-caps text-[10px] text-error uppercase">Security</div>
+<div class="text-[8px] text-on-surface-variant">Threat: Null</div>
+</div>
+</div>
+<!-- Expansion Nodes (Future) -->
+<div class="neural-orb orb-expansion gaze-node" data-speed="0.01" style="top: 10%; right: 45%;"></div>
+<div class="neural-orb orb-expansion gaze-node" data-speed="0.012" style="bottom: 10%; left: 45%;"></div>
+<div class="neural-orb orb-expansion gaze-node" data-speed="0.008" style="top: 50%; left: 15%;"></div>
+<div class="neural-orb orb-expansion gaze-node" data-speed="0.009" style="top: 50%; right: 15%;"></div>
+<!-- HUD LOGS -->
+<div class="absolute bottom-10 left-10 w-64 h-48 bg-surface/5 backdrop-blur-md border border-outline-variant/10 rounded-xl p-4 overflow-hidden hidden lg:block hud-flicker z-50">
+<div class="text-label-caps font-label-caps text-primary-fixed-dim/70 mb-2 border-b border-outline-variant/10 pb-1">KERNEL LOGS</div>
+<div class="font-label-mono text-label-mono text-[10px] space-y-1 opacity-60" id="log-container"></div>
+</div>
+<!-- Neural Activity Monitor -->
+<div class="absolute bottom-10 right-10 w-80 bg-surface/5 backdrop-blur-md border border-outline-variant/10 rounded-xl p-4 hidden lg:block hud-flicker z-50">
+<div class="flex justify-between items-center mb-4">
+<div class="text-label-caps font-label-caps text-primary-fixed-dim/70">Neural Activity</div>
+<div class="text-xs text-primary-fixed-dim animate-pulse">LIVE</div>
+</div>
+<div class="h-16 w-full flex items-end gap-1 px-1" id="activity-bars">
+<!-- Bars generated via JS -->
+</div>
+<div class="grid grid-cols-2 gap-4 mt-4">
+<div class="text-center">
+<div class="text-[9px] text-on-surface-variant/60 font-label-caps">AVG FREQUENCY</div>
+<div class="text-md font-label-mono text-primary-fixed">14.2 GHz</div>
+</div>
+<div class="text-center">
+<div class="text-[9px] text-on-surface-variant/60 font-label-caps">ACTIVE SYNAPSES</div>
+<div class="text-md font-label-mono text-primary-fixed">4.2M</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Nav Mobile -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 backdrop-blur-md bg-surface/20 border-t border-primary-fixed/10 flex justify-around items-center px-gutter pb-4 pt-2 rounded-t-3xl">
+<a class="flex flex-col items-center text-primary-fixed-dim" href="#"><span class="material-symbols-outlined">sensors</span><span class="text-[8px]">LIVE</span></a>
+<a class="flex flex-col items-center text-on-surface-variant opacity-60" href="#"><span class="material-symbols-outlined">account_tree</span><span class="text-[8px]">MAP</span></a>
+<a class="flex flex-col items-center text-on-surface-variant opacity-60" href="#"><span class="material-symbols-outlined">insights</span><span class="text-[8px]">METRICS</span></a>
+</nav>
+<script>
+    // Particle Navigation & Background System
+    const canvas = document.getElementById('neural-canvas');
+    const overlay = document.getElementById('particle-overlay');
+    const ctx = canvas.getContext('2d');
+    const octx = overlay.getContext('2d');
+    
+    let width, height;
+    let particles = [];
+    let mouseX = 0, mouseY = 0;
+    let targetX = 0, targetY = 0;
+
+    class Particle {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.z = Math.random() * width; // Depth
+            this.size = 1 + Math.random() * 2;
+            this.color = Math.random() > 0.8 ? '#00dbe9' : '#1523d6';
+            this.opacity = 0.1 + Math.random() * 0.4;
+        }
+        update() {
+            this.z -= 1.5; // Moving forward in 3D space
+            if (this.z <= 0) this.reset();
+            
+            // Mouse drift influence
+            this.x += (mouseX - width/2) * 0.005;
+            this.y += (mouseY - height/2) * 0.005;
+        }
+        draw() {
+            const sx = (this.x - width/2) * (width/this.z) + width/2;
+            const sy = (this.y - height/2) * (width/this.z) + height/2;
+            const size = this.size * (width/this.z);
+            
+            if (sx > 0 && sx < width && sy > 0 && sy < height) {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity * (1 - this.z/width);
+                ctx.beginPath();
+                ctx.arc(sx, sy, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    }
+
+    function init() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        overlay.width = width;
+        overlay.height = height;
+        particles = [];
+        for (let i = 0; i < 400; i++) particles.push(new Particle());
+    }
+
+    function animate() {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, width, height);
+        
+        // Smooth mouse following
+        mouseX += (targetX - mouseX) * 0.05;
+        mouseY += (targetY - mouseY) * 0.05;
+
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+
+        // Drift Effect for Neural Orbs
+        const driftX = (mouseX - width/2) * 0.02;
+        const driftY = (mouseY - height/2) * 0.02;
+        
+        document.querySelectorAll('.gaze-node').forEach(node => {
+            const speed = parseFloat(node.getAttribute('data-speed')) || 0.01;
+            const tx = (mouseX - width/2) * speed;
+            const ty = (mouseY - height/2) * speed;
+            node.style.transform = `translate(${tx}px, ${ty}px)`;
+        });
+
+        const core = document.getElementById('central-core');
+        core.style.transform = `translate(${(mouseX - width/2) * 0.01}px, ${(mouseY - height/2) * 0.01}px)`;
+
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+    });
+
+    window.addEventListener('resize', init);
+    init();
+    animate();
+
+    // Log Simulation
+    const logData = [
+        { text: "[OK] NEURAL_CORE_ACTIVE", color: "text-primary-fixed-dim" },
+        { text: "[INFO] SYNCING_ORB_CLUSTER", color: "" },
+        { text: "[DATA] STREAM_ENCRYPTED", color: "text-secondary" },
+        { text: "[OK] CLOUD_LOGISTICS_STABLE", color: "text-primary-fixed-dim" },
+        { text: "[WARN] LATENCY_IN_SECTOR_7", color: "text-error" },
+        { text: "[INFO] OPTIMIZING_WEIGHTS", color: "" }
+    ];
+
+    const logContainer = document.getElementById('log-container');
+    let logIndex = 0;
+
+    async function typeLogs() {
+        if (logIndex >= logData.length) { logContainer.innerHTML = ''; logIndex = 0; }
+        const line = logData[logIndex];
+        const div = document.createElement('div');
+        if (line.color) div.classList.add(...line.color.split(' '));
+        div.classList.add('typing-text');
+        logContainer.appendChild(div);
+        for (let i = 0; i <= line.text.length; i++) {
+            div.textContent = line.text.slice(0, i);
+            await new Promise(r => setTimeout(r, 30));
+        }
+        div.classList.remove('typing-text');
+        logIndex++;
+        setTimeout(typeLogs, 1500);
+    }
+    typeLogs();
+
+    // Activity Monitor Bars
+    const activityContainer = document.getElementById('activity-bars');
+    for (let i = 0; i < 15; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'flex-1 bg-primary-fixed-dim/40 rounded-t-sm transition-all duration-300';
+        bar.style.height = Math.random() * 80 + 20 + '%';
+        activityContainer.appendChild(bar);
+    }
+    setInterval(() => {
+        activityContainer.querySelectorAll('div').forEach(b => {
+            b.style.height = Math.random() * 80 + 20 + '%';
+        });
+    }, 600);
+
+</script>
+</body></html>
